@@ -24,7 +24,7 @@ class _HomeState extends State<Home> {
   void initState() {
     super.initState();
     Provider.of<NoteProvider>(context, listen: false).initNotes();
-    filteredNotes = sampleNotes;
+    filteredNotes = Provider.of<NoteProvider>(context, listen: false).getAllNotes();
   }
 
   List<Note> sortNotesByModifiedTime(List<Note> notes) {
@@ -46,7 +46,7 @@ class _HomeState extends State<Home> {
 
   void onSearchTextChanged(String searchText) {
     setState(() {
-      filteredNotes = sampleNotes
+      filteredNotes = Provider.of<NoteProvider>(context, listen: false).getAllNotes()
           .where((note) =>
       note.content.toLowerCase().contains(searchText.toLowerCase()) ||
           note.title.toLowerCase().contains(searchText.toLowerCase()))
@@ -57,7 +57,7 @@ class _HomeState extends State<Home> {
   void deleteNote(int index) {
     setState(() {
       Note note = filteredNotes[index];
-      sampleNotes.remove(note);
+      Provider.of<NoteProvider>(context, listen: false).getAllNotes().remove(note);
       filteredNotes.removeAt(index);
     });
   }
@@ -144,16 +144,16 @@ class _HomeState extends State<Home> {
                               context,
                               MaterialPageRoute(
                                 builder: (BuildContext context) =>
-                                    Edit(note: filteredNotes[index]),
+                                    Edit(note: filteredNotes[index], isNewNote: false,),
                               ),
                             );
                             if (result != null) {
                               setState(() {
                                 int originalIndex =
-                                sampleNotes.indexOf(filteredNotes[index]);
+                                Provider.of<NoteProvider>(context, listen: false).getAllNotes().indexOf(filteredNotes[index]);
 
-                                sampleNotes[originalIndex] = Note(
-                                    id: sampleNotes[originalIndex].id,
+                                Provider.of<NoteProvider>(context, listen: false).getAllNotes()[originalIndex] = Note(
+                                    id: Provider.of<NoteProvider>(context, listen: false).getAllNotes()[originalIndex].id,
                                     title: result[0],
                                     content: result[1],
                                     modifiedTime: DateTime.now());
@@ -219,23 +219,25 @@ class _HomeState extends State<Home> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
-          final result = await Navigator.push(
-              context,
-              MaterialPageRoute(
-              builder: (BuildContext context) => const Edit(),
-          ),
-          );
-
-          if (result != null) {
-            setState(() {
-              sampleNotes.add(Note(
-                  id: sampleNotes.length,
-                  title: result[0],
-                  content: result[1],
-                  modifiedTime: DateTime.now()));
-              filteredNotes = sampleNotes;
-            });
-          }
+          // final result = await Navigator.push(
+          //     context,
+          //     MaterialPageRoute(
+          //     builder: (BuildContext context) =>  Edit(note: Note(
+          //       id: Provider.of<NoteProvider>(context, listen: false).getAllNotes().length, title
+          //     ), isNewNote: true,),
+          // ),
+          // );
+          //
+          // if (result != null) {
+          //   setState(() {
+          //     Provider.of<NoteProvider>(context, listen: false).getAllNotes().add(Note(
+          //         id: Provider.of<NoteProvider>(context, listen: false).getAllNotes().length,
+          //         title: result[0],
+          //         content: result[1],
+          //         modifiedTime: DateTime.now()));
+          //     filteredNotes = Provider.of<NoteProvider>(context, listen: false).getAllNotes();
+          //   });
+          // }
         },
         elevation: 10,
         backgroundColor: Colors.grey.shade800,
